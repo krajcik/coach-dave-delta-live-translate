@@ -1,0 +1,21 @@
+# Node / local tooling
+node_modules/
+npm-debug.log*
+
+# Environment and local overrides
+.env
+.env.local
+
+# Logs and caches
+*.log
+cache/
+tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated translation data
+translations*.json

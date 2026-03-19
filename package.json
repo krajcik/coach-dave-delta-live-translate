@@ -1,0 +1,13 @@
+{
+  "name": "coach-dave-delta-live-translate",
+  "version": "0.1.0",
+  "description": "Live in-app translation bridge for the Coach Dave Delta Electron client using Codex CLI.",
+  "license": "MIT",
+  "private": false,
+  "scripts": {
+    "check": "node -c src/live-translate-bridge.js && node -c tools/extract-asar.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
