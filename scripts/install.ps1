@@ -26,6 +26,7 @@ $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $resourcesDir = Get-LatestCoachDaveResourcesDir
 $asarFile = Join-Path $resourcesDir 'app.asar'
 $asarBackup = Join-Path $resourcesDir 'app.asar.live-translate.bak'
+$legacyBackup = Join-Path $resourcesDir 'app.asar.cdd.bak'
 $appDir = Join-Path $resourcesDir 'app'
 $bridgeSource = Join-Path $repoRoot 'src\live-translate-bridge.js'
 $extractor = Join-Path $repoRoot 'tools\extract-asar.js'
@@ -33,8 +34,8 @@ $targetBridge = Join-Path $appDir 'build\live-translate-bridge.js'
 $targetMain = Join-Path $appDir 'build\main.js'
 $loaderLine = "`n;require('./live-translate-bridge').install();`n"
 
-if (-not (Test-Path $asarFile) -and -not (Test-Path $asarBackup)) {
-    throw "Neither app.asar nor app.asar.live-translate.bak was found in $resourcesDir"
+if (-not (Test-Path $asarFile) -and -not (Test-Path $asarBackup) -and -not (Test-Path $legacyBackup)) {
+    throw "No usable app.asar source was found in $resourcesDir"
 }
 
 if (-not (Get-Command codex -ErrorAction SilentlyContinue)) {
@@ -47,6 +48,14 @@ if ($running) {
     exit 1
 }
 
+if (-not (Test-Path $asarFile) -and (Test-Path $legacyBackup) -and -not (Test-Path $asarBackup)) {
+    Move-Item -LiteralPath $legacyBackup -Destination $asarFile -Force
+}
+
+if (-not (Test-Path $asarFile) -and (Test-Path $asarBackup)) {
+    Copy-Item -LiteralPath $asarBackup -Destination $asarFile -Force
+}
+
 if (-not (Test-Path $asarBackup)) {
     if (Test-Path $appDir) {
         Remove-Item -LiteralPath $appDir -Recurse -Force
@@ -54,6 +63,8 @@ if (-not (Test-Path $asarBackup)) {
 
     & node $extractor $asarFile $appDir
     Move-Item -LiteralPath $asarFile -Destination $asarBackup
+} elseif (-not (Test-Path $appDir)) {
+    & node $extractor $asarBackup $appDir
 }
 
 if (-not (Test-Path $appDir)) {

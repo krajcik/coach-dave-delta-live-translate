@@ -25,6 +25,7 @@ function Get-LatestCoachDaveResourcesDir {
 $resourcesDir = Get-LatestCoachDaveResourcesDir
 $asarFile = Join-Path $resourcesDir 'app.asar'
 $asarBackup = Join-Path $resourcesDir 'app.asar.live-translate.bak'
+$legacyBackup = Join-Path $resourcesDir 'app.asar.cdd.bak'
 $appDir = Join-Path $resourcesDir 'app'
 
 $running = Get-Process | Where-Object { $_.Path -like '*CoachDaveDelta*' } -ErrorAction SilentlyContinue
@@ -39,6 +40,8 @@ if (Test-Path $appDir) {
 
 if (Test-Path $asarBackup) {
     Move-Item -LiteralPath $asarBackup -Destination $asarFile -Force
+} elseif (Test-Path $legacyBackup) {
+    Move-Item -LiteralPath $legacyBackup -Destination $asarFile -Force
 }
 
 Write-Host 'Patch removed.'
